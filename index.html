@@ -3,115 +3,112 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Secure Exam Monitor — Bypass Test Lab</title>
+<title>makananwarp v2 — Full CBT Simulator</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-  input, textarea { user-select: text; -webkit-user-select: text; }
-  html, body {
-    height: 100%; font-family: 'Segoe UI', system-ui, sans-serif;
-    background: #0f172a; color: #e2e8f0; overflow: hidden;
-  }
+  input, textarea, select { user-select: text; -webkit-user-select: text; }
+  html, body { height: 100%; font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0f172a; color: #e2e8f0; overflow: hidden; }
   #app { height: 100%; display: flex; flex-direction: column; }
 
-  /* ============ HEADER ============ */
-  header {
-    background: rgba(15,23,42,.95); border-bottom: 1px solid #334155;
-    padding: 10px 16px; display: flex; align-items: center; gap: 12px;
-    z-index: 50; flex-shrink: 0;
-  }
-  .logo { width: 36px; height: 36px; border-radius: 10px;
-    background: linear-gradient(135deg,#2563eb,#06b6d4);
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 13px; border: 1px solid #fbbf24; }
-  header h1 { font-size: 15px; font-weight: 800; }
-  header p { font-size: 10px; color: #64748b; }
+  /* HEADER */
+  header { background: rgba(15,23,42,.95); border-bottom: 1px solid #334155;
+    padding: 8px 14px; display: flex; align-items: center; gap: 10px; z-index: 50; flex-shrink: 0; }
+  .logo { width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg,#2563eb,#06b6d4); display: flex; align-items: center;
+    justify-content: center; font-weight: 900; font-size: 11px; border: 1px solid #fbbf24; }
+  header h1 { font-size: 14px; font-weight: 800; }
+  header p { font-size: 9px; color: #64748b; }
   .spacer { flex: 1; }
-  #status-pill {
-    font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
-    background: #14532d; color: #86efac; border: 1px solid #22c55e;
-  }
+  #status-pill { font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: #14532d; color: #86efac; border: 1px solid #22c55e; }
   #status-pill.danger { background: #7f1d1d; color: #fca5a5; border-color: #ef4444; animation: pulse .8s infinite; }
   #status-pill.warn { background: #78350f; color: #fcd34d; border-color: #f59e0b; }
   @keyframes pulse { 50% { opacity: .55; } }
 
-  /* ============ MAIN ============ */
+  /* MAIN */
   main { flex: 1; display: flex; overflow: hidden; }
-  #left-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-  #right-panel {
-    width: 380px; flex-shrink: 0; border-left: 1px solid #334155;
-    display: flex; flex-direction: column; background: #0b1220; overflow: hidden;
-  }
-  @media (max-width: 900px) {
-    #right-panel { display: none; }
-  }
+  #left-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+  #right-panel { width: 340px; flex-shrink: 0; border-left: 1px solid #334155;
+    display: flex; flex-direction: column; background: #0b1220; overflow: hidden; }
+  @media (max-width: 900px) { #right-panel { display: none; } }
 
-  /* ============ LIVE PREVIEW ============ */
-  #preview-area {
-    flex: 1; display: flex; align-items: center; justify-content: center;
+  /* PREVIEW / IFRAME */
+  #preview-area { flex: 1; display: flex; align-items: center; justify-content: center;
     background: radial-gradient(circle at 30% 20%, #1e3a8a 0%, #0f172a 55%, #020617 100%);
-    position: relative; padding: 20px; overflow: hidden;
-  }
-  #screen-frame {
-    width: 100%; max-width: 720px; aspect-ratio: 16/9;
-    border: 2px solid #334155; border-radius: 14px; overflow: hidden;
-    background: #020617; position: relative; box-shadow: 0 20px 50px -12px #000;
-  }
-  #screen-content {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 8px; text-align: center;
-    padding: 20px; transition: background .2s;
-  }
+    position: relative; padding: 14px; overflow: hidden; }
+  #screen-frame { width: 100%; max-width: 720px; aspect-ratio: 16/9;
+    border: 2px solid #334155; border-radius: 12px; overflow: hidden;
+    background: #020617; position: relative; box-shadow: 0 20px 50px -12px #000; }
+  #screen-content { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px; text-align: center;
+    padding: 16px; transition: background .2s; }
   #screen-content.safe { background: linear-gradient(135deg,#065f46,#064e3b); }
   #screen-content.warn { background: linear-gradient(135deg,#92400e,#78350f); }
   #screen-content.danger { background: linear-gradient(135deg,#991b1b,#7f1d1d); animation: flash .3s infinite; }
+  #screen-content.exam { background: #fff; color: #0f172a; }
   @keyframes flash { 50% { filter: brightness(1.4); } }
-  #screen-content h2 { font-size: 22px; font-weight: 900; }
-  #screen-content p { font-size: 12px; opacity: .8; }
-  #big-icon { font-size: 56px; }
-  #gauge-wrap { position: absolute; bottom: 12px; left: 12px; right: 12px;
-    display: flex; gap: 8px; align-items: center; }
-  #gauge-bar { flex: 1; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+  #screen-content h2 { font-size: 20px; font-weight: 900; }
+  #screen-content p { font-size: 11px; opacity: .8; }
+  #big-icon { font-size: 48px; }
+  #gauge-wrap { position: absolute; bottom: 8px; left: 8px; right: 8px;
+    display: flex; gap: 6px; align-items: center; z-index: 10; }
+  #gauge-bar { flex: 1; height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
   #gauge-fill { height: 100%; width: 100%; background: #22c55e; transition: width .3s, background .3s; }
-  #gauge-label { font-size: 11px; font-weight: 700; color: #94a3b8; min-width: 60px; text-align: right; }
+  #gauge-label { font-size: 10px; font-weight: 700; color: #94a3b8; min-width: 50px; text-align: right; }
 
-  /* ============ CONTROLS ============ */
-  #controls {
-    border-top: 1px solid #334155; padding: 10px 16px;
-    display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0;
-    background: #0f172a;
-  }
-  button {
-    font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
-    padding: 7px 12px; border-radius: 8px; border: 1px solid #334155;
-    background: #1e293b; color: #cbd5e1; transition: all .15s;
-  }
+  /* TIMER HUD (di atas iframe, seperti SMK) */
+  #timer-hud { position: absolute; top: 20px; right: 20px; z-index: 20;
+    display: none; align-items: center; gap: 6px;
+    background: rgba(15,23,42,.92); backdrop-filter: blur(10px);
+    padding: 5px 8px 5px 12px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.18); box-shadow: 0 10px 25px -5px rgba(0,0,0,.35); }
+  #timer-hud.show { display: flex; }
+  #timer-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+  #timer-dot.red { background: #ef4444; animation: ping 1s infinite; }
+  #timer-dot.yellow { background: #fbbf24; animation: pulse .6s infinite; }
+  @keyframes ping { 75%,100% { transform: scale(2); opacity: 0; } }
+  #timer-display { font-size: 12px; font-weight: 800; font-family: 'Consolas', monospace;
+    color: #fff; letter-spacing: 1px; }
+  #btn-selesai { background: #22c55e; color: #fff; border: none; font-size: 10px;
+    font-weight: 800; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  #btn-selesai:hover { background: #16a34a; }
+
+  /* IFRAME */
+  #cbt-iframe { width: 100%; height: 100%; border: none; background: #fff; display: none; }
+  #cbt-iframe.show { display: block; }
+
+  /* CONTROLS */
+  #controls { border-top: 1px solid #334155; padding: 8px 12px; display: flex;
+    flex-wrap: wrap; gap: 5px; flex-shrink: 0; background: #0f172a; }
+  button { font-family: inherit; font-size: 10px; font-weight: 700; cursor: pointer;
+    padding: 6px 10px; border-radius: 7px; border: 1px solid #334155;
+    background: #1e293b; color: #cbd5e1; transition: all .15s; }
   button:hover { background: #334155; color: #fff; }
   button.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
   button.primary:hover { background: #1d4ed8; }
   button.danger { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
-  button.danger:hover { background: #991b1b; }
   button.warn { background: #78350f; border-color: #f59e0b; color: #fde68a; }
+  button.success { background: #14532d; border-color: #22c55e; color: #86efac; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
 
-  /* ============ RIGHT PANEL ============ */
-  .panel-section { border-bottom: 1px solid #1e293b; padding: 10px 12px; }
-  .panel-section h3 { font-size: 11px; font-weight: 800; color: #64748b;
-    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
-
+  /* RIGHT PANEL */
+  .panel-section { border-bottom: 1px solid #1e293b; padding: 8px 10px; }
+  .panel-section h3 { font-size: 10px; font-weight: 800; color: #64748b;
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
   .stat-row { display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; padding: 3px 0; font-family: 'Consolas', monospace; }
+    font-size: 10px; padding: 2px 0; font-family: 'Consolas', monospace; }
   .stat-row .k { color: #64748b; }
   .stat-row .v { color: #e2e8f0; font-weight: 700; }
   .stat-row .v.ok { color: #4ade80; }
   .stat-row .v.bad { color: #f87171; }
   .stat-row .v.warnv { color: #fbbf24; }
-
-  #life-display { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-  #life-hearts { font-size: 16px; letter-spacing: 2px; }
-  #life-count { font-weight: 900; font-size: 13px; }
-
-  #log-box { flex: 1; overflow-y: auto; padding: 8px 12px; font-family: 'Consolas', monospace;
-    font-size: 10.5px; line-height: 1.5; background: #020617; }
-  .log-line { padding: 2px 0; border-bottom: 1px solid #0f172a; word-break: break-all; }
+  #life-display { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  #life-hearts { font-size: 13px; letter-spacing: 1px; }
+  #life-count { font-weight: 900; font-size: 11px; }
+  #log-box { flex: 1; overflow-y: auto; padding: 6px 10px; font-family: 'Consolas', monospace;
+    font-size: 9.5px; line-height: 1.5; background: #020617; }
+  .log-line { padding: 1px 0; border-bottom: 1px solid #0f172a; word-break: break-all; }
   .log-line .t { color: #475569; }
   .log-line.info .m { color: #94a3b8; }
   .log-line.ok .m { color: #4ade80; }
@@ -119,93 +116,153 @@
   .log-line.danger .m { color: #f87171; font-weight: 700; }
   .log-line.bypass .m { color: #c084fc; font-weight: 700; }
 
-  /* ============ OVERLAYS ============ */
-  .overlay {
-    position: fixed; inset: 0; z-index: 10000; display: none;
+  /* OVERLAYS */
+  .overlay { position: fixed; inset: 0; z-index: 10000; display: none;
     flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 24px; overflow-y: auto;
-  }
+    text-align: center; padding: 20px; overflow-y: auto; }
   .overlay.show { display: flex; }
+
+  /* Aturan awal */
+  #rules-overlay { background: rgba(2,6,23,.85); backdrop-filter: blur(4px); }
+  #rules-card { background: #fff; color: #0f172a; border-radius: 20px;
+    max-width: 400px; width: 100%; overflow: hidden; box-shadow: 0 20px 50px #000; }
+  #rules-head { background: linear-gradient(135deg,#1d4ed8,#0891b2); color: #fff;
+    padding: 14px; text-align: center; }
+  #rules-head h2 { font-size: 16px; font-weight: 900; }
+  #rules-head p { font-size: 9px; opacity: .8; }
+  #rules-body { padding: 14px; text-align: left; font-size: 11px; line-height: 1.5; }
+  #rules-body .item { display: flex; gap: 8px; margin-bottom: 10px; }
+  #rules-body .ico { font-size: 16px; }
+  #rules-body strong { display: block; font-size: 10.5px; color: #0f172a; }
+  #rules-body span { font-size: 10px; color: #475569; }
+  #rules-foot { padding: 10px 14px; border-top: 1px solid #e2e8f0; }
+  #rules-foot button { width: 100%; padding: 10px; font-size: 11px; font-weight: 900;
+    background: #2563eb; color: #fff; border: none; border-radius: 10px; cursor: pointer; }
+
+  /* Start screen */
+  #start-overlay { background: radial-gradient(circle at 30% 20%, #1e3a8a 0%, #0f172a 55%, #020617 100%); }
+  #start-card { background: rgba(255,255,255,.97); color: #0f172a; border-radius: 20px;
+    max-width: 400px; width: 100%; padding: 16px; box-shadow: 0 20px 50px #000; }
+  #start-card h2 { font-size: 15px; font-weight: 900; text-align: center; margin-bottom: 2px; }
+  #start-card .sub { font-size: 10px; color: #2563eb; text-align: center; font-weight: 700; margin-bottom: 12px; }
+  .field { margin-bottom: 8px; }
+  .field label { display: block; font-size: 9.5px; font-weight: 800; color: #334155;
+    text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+  .field input, .field select { width: 100%; padding: 7px 10px; border-radius: 8px;
+    border: 1.5px solid #e2e8f0; background: #f8fafc; font-size: 12px; font-weight: 700;
+    color: #0f172a; font-family: inherit; }
+  .field input:focus, .field select:focus { outline: none; border-color: #2563eb;
+    background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,.14); }
+  .field input:disabled, .field select:disabled { background: #e2e8f0; color: #64748b; cursor: not-allowed; }
+  #nisn-counter { float: right; font-size: 9px; font-weight: 700; padding: 1px 6px;
+    border-radius: 999px; background: #e2e8f0; color: #475569; }
+  #status-peserta { font-size: 9.5px; font-weight: 700; color: #64748b; margin-top: 2px; }
+  #status-peserta.ok { color: #16a34a; }
+  #status-peserta.bad { color: #dc2626; }
+  #identitas-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px;
+    padding: 6px 8px; margin-bottom: 8px; }
+  #identitas-box.ok { background: #ecfdf5; border-color: #22c55e; }
+  #identitas-box .row { display: flex; gap: 6px; }
+  #identitas-box .col { flex: 1; }
+  #identitas-box .lbl { font-size: 8px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+  #identitas-box .val { font-size: 11px; font-weight: 900; color: #0f172a; }
+  #info-sistem { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+    font-size: 9px; padding: 6px 8px; border-radius: 8px; margin-bottom: 8px; line-height: 1.4; }
+  #btn-mulai { width: 100%; padding: 10px; font-size: 12px; font-weight: 900;
+    background: linear-gradient(135deg,#2563eb,#4f46e5); color: #fff; border: none;
+    border-radius: 10px; cursor: pointer; transition: all .2s; }
+  #btn-mulai:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* In-app browser guard */
+  #inapp-overlay { background: rgba(2,6,23,.98); }
+  #inapp-card { background: #0f172a; border: 1px solid #334155; border-radius: 16px;
+    max-width: 380px; padding: 20px; text-align: center; }
+  #inapp-card .ico { width: 50px; height: 50px; border-radius: 12px;
+    background: rgba(245,158,11,.2); border: 1px solid rgba(251,191,36,.4);
+    color: #fbbf24; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 900; margin: 0 auto 10px; }
+  #inapp-card h2 { font-size: 16px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+  #inapp-card p { font-size: 10.5px; color: #94a3b8; line-height: 1.5; margin-bottom: 14px; }
+  #inapp-card button { width: 100%; padding: 10px; font-size: 11px; font-weight: 900;
+    border-radius: 10px; border: none; cursor: pointer; margin-bottom: 6px; }
+  #btn-buka-chrome { background: #2563eb; color: #fff; }
+  #btn-salin-link { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; }
 
   /* Warning overlay */
   #warning-overlay { background: #78350f; }
-  #warning-overlay h1 { font-size: 42px; font-weight: 900; color: #fff; letter-spacing: -1px; }
-  #warning-overlay .reason { font-size: 16px; font-weight: 700; color: #fde68a; margin: 12px 0; }
-  #warning-overlay .life-big { font-size: 80px; font-weight: 900; color: #ef4444; margin: 8px 0; text-shadow: 0 4px 20px #000; }
-  #warning-overlay .btn-back {
-    margin-top: 20px; padding: 18px 40px; font-size: 16px; font-weight: 900;
-    background: #fff; color: #92400e; border: none; border-radius: 14px;
-    text-transform: uppercase; cursor: pointer; letter-spacing: .5px;
-  }
+  #warning-overlay h1 { font-size: 34px; font-weight: 900; color: #fff; letter-spacing: -1px; }
+  #warning-overlay .reason { font-size: 14px; font-weight: 700; color: #fde68a; margin: 10px 0; max-width: 400px; }
+  #warning-overlay .life-big { font-size: 64px; font-weight: 900; color: #ef4444;
+    margin: 6px 0; text-shadow: 0 4px 20px #000; }
+  #warning-overlay .btn-back { margin-top: 16px; padding: 14px 32px; font-size: 14px;
+    font-weight: 900; background: #fff; color: #92400e; border: none; border-radius: 12px;
+    text-transform: uppercase; cursor: pointer; }
 
   /* Block overlay */
   #block-overlay { background: #020617; }
-  #block-overlay h1 { font-size: 40px; font-weight: 900; color: #ef4444; }
-  #block-overlay .reason { color: #fbbf24; font-weight: 700; margin: 10px 0; }
-  #block-overlay .btn-unlock {
-    margin-top: 20px; padding: 18px 36px; font-size: 15px; font-weight: 900;
-    background: #065f46; color: #4ade80; border: 2px solid #4ade80;
-    border-radius: 14px; text-transform: uppercase; cursor: pointer;
-  }
+  #block-overlay h1 { font-size: 34px; font-weight: 900; color: #ef4444; }
+  #block-overlay .reason { color: #fbbf24; font-weight: 700; margin: 8px 0; max-width: 400px; }
+  #block-card { background: rgba(15,23,42,.85); border: 1px solid rgba(255,255,255,.15);
+    border-radius: 16px; padding: 16px; max-width: 400px; width: 100%; margin-top: 12px; }
+  #block-card p { font-size: 11px; color: #cbd5e1; margin-bottom: 10px; }
+  #btn-lapor { width: 100%; padding: 14px; font-size: 13px; font-weight: 900;
+    background: #0f172a; color: #4ade80; border: 2px solid #4ade80; border-radius: 12px;
+    cursor: pointer; text-transform: uppercase; margin-bottom: 10px; }
+  #btn-lapor:hover { background: #14532d; }
+  #btn-lapor:disabled { opacity: .5; cursor: not-allowed; }
+  #area-reset { margin-top: 10px; }
+  #area-reset p { font-size: 10px; color: #cbd5e1; margin-bottom: 6px; font-weight: 700; text-transform: uppercase; }
+  #reset-row { display: flex; gap: 6px; }
+  #kode-reset { flex: 1; padding: 10px; border-radius: 8px; border: none;
+    font-size: 13px; font-weight: 900; text-align: center; letter-spacing: 2px;
+    text-transform: uppercase; color: #0f172a; }
+  #btn-buka-reset { padding: 10px 16px; font-size: 11px; font-weight: 900;
+    background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
 
-  /* ============ BYPASS SUCCESS OVERLAY ============ */
-  #bypass-overlay {
-    background: radial-gradient(circle at 50% 30%, #4c1d95 0%, #1e1b4b 50%, #020617 100%);
-    z-index: 20000;
-  }
+  /* Bypass success overlay */
+  #bypass-overlay { background: radial-gradient(circle at 50% 30%, #4c1d95 0%, #1e1b4b 50%, #020617 100%); z-index: 20000; }
   #bypass-overlay.show { display: flex; animation: fadeIn .5s; }
   @keyframes fadeIn { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: scale(1); } }
-  #bypass-overlay .emoji { font-size: 96px; margin-bottom: 8px;
-    animation: bounce 1.5s infinite; }
-  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
-  #bypass-overlay h1 {
-    font-size: 52px; font-weight: 900; line-height: 1.1;
+  #bypass-overlay .emoji { font-size: 80px; margin-bottom: 6px; animation: bounce 1.5s infinite; }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  #bypass-overlay h1 { font-size: 44px; font-weight: 900; line-height: 1.1;
     background: linear-gradient(135deg,#a78bfa,#22d3ee,#fbbf24);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text; margin-bottom: 12px;
-    text-shadow: 0 0 60px rgba(167,139,250,.5);
-  }
-  #bypass-overlay .subtitle {
-    font-size: 15px; color: #c4b5fd; font-weight: 600;
-    max-width: 560px; margin-bottom: 24px; line-height: 1.6;
-  }
-  #bypass-overlay .stats-box {
-    background: rgba(30,27,75,.7); border: 1px solid #4c1d95;
-    border-radius: 14px; padding: 16px 24px; margin-bottom: 24px;
-    display: flex; gap: 32px; flex-wrap: wrap; justify-content: center;
-  }
+    background-clip: text; margin-bottom: 10px; }
+  #bypass-overlay .subtitle { font-size: 13px; color: #c4b5fd; font-weight: 600;
+    max-width: 520px; margin-bottom: 20px; line-height: 1.6; }
+  #bypass-overlay .stats-box { background: rgba(30,27,75,.7); border: 1px solid #4c1d95;
+    border-radius: 12px; padding: 14px 20px; margin-bottom: 20px;
+    display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
   #bypass-overlay .stat-item { text-align: center; }
-  #bypass-overlay .stat-item .num {
-    font-size: 28px; font-weight: 900; color: #22d3ee;
-  }
-  #bypass-overlay .stat-item .lbl {
-    font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: .1em;
-    margin-top: 2px;
-  }
-  #bypass-overlay .btn-return {
-    padding: 18px 44px; font-size: 15px; font-weight: 900;
+  #bypass-overlay .stat-item .num { font-size: 24px; font-weight: 900; color: #22d3ee; }
+  #bypass-overlay .stat-item .lbl { font-size: 9px; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: .1em; margin-top: 2px; }
+  #bypass-overlay .btn-return { padding: 14px 36px; font-size: 13px; font-weight: 900;
     background: linear-gradient(135deg,#7c3aed,#2563eb); color: #fff;
-    border: 2px solid #a78bfa; border-radius: 14px;
-    text-transform: uppercase; cursor: pointer; letter-spacing: .5px;
-    box-shadow: 0 10px 40px rgba(124,58,237,.5);
-    transition: transform .15s;
-  }
-  #bypass-overlay .btn-return:hover { transform: scale(1.05); }
-  #bypass-overlay .footnote {
-    margin-top: 24px; font-size: 11px; color: #64748b; font-style: italic;
-    max-width: 480px;
-  }
+    border: 2px solid #a78bfa; border-radius: 12px; text-transform: uppercase;
+    cursor: pointer; letter-spacing: .5px; box-shadow: 0 10px 40px rgba(124,58,237,.5); }
+  #bypass-overlay .footnote { margin-top: 20px; font-size: 10px; color: #64748b;
+    font-style: italic; max-width: 440px; }
 
-  /* Floating detection pulse */
-  #detection-pulse {
-    position: fixed; top: 70px; right: 16px; z-index: 9999;
-    background: #7f1d1d; color: #fecaca; padding: 8px 16px; border-radius: 999px;
-    font-size: 12px; font-weight: 800; border: 1px solid #ef4444;
-    display: none; animation: pulse .6s infinite;
-  }
+  #detection-pulse { position: fixed; top: 60px; right: 14px; z-index: 9999;
+    background: #7f1d1d; color: #fecaca; padding: 6px 14px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; border: 1px solid #ef4444; display: none;
+    animation: pulse .6s infinite; }
   #detection-pulse.show { display: block; }
 
-  ::-webkit-scrollbar { width: 6px; }
+  /* Form soal di iframe (dummy) */
+  .soal-form { padding: 20px; font-family: 'Segoe UI', sans-serif; color: #0f172a; max-width: 600px; margin: 0 auto; }
+  .soal-form h2 { font-size: 18px; margin-bottom: 4px; }
+  .soal-form .meta { font-size: 10px; color: #64748b; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; }
+  .soal-form .q { margin-bottom: 16px; }
+  .soal-form .q p { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .soal-form .q label { display: block; font-size: 11px; padding: 4px 0; cursor: pointer; }
+  .soal-form .q input[type=radio] { margin-right: 6px; }
+  .soal-form button[type=submit] { padding: 10px 20px; font-size: 12px; font-weight: 800;
+    background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+
+  ::-webkit-scrollbar { width: 5px; }
   ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
 </style>
 </head>
@@ -215,8 +272,8 @@
   <header>
     <div class="logo">CBT</div>
     <div>
-      <h1>Secure Exam Monitor</h1>
-      <p>Bypass Test Lab v1.0 — Localhost / Deploy Ready</p>
+      <h1>makananwarp v2</h1>
+      <p>Full CBT Simulator — SMKN 2 Kota Jambi Replica</p>
     </div>
     <div class="spacer"></div>
     <div id="status-pill">✅ AMAN</div>
@@ -229,7 +286,13 @@
           <div id="screen-content" class="safe">
             <div id="big-icon">🛡️</div>
             <h2 id="screen-title">SISTEM AMAN</h2>
-            <p id="screen-sub">Tidak ada aktivitas mencurigakan terdeteksi</p>
+            <p id="screen-sub">Tidak ada aktivitas mencurigakan</p>
+          </div>
+          <iframe id="cbt-iframe" title="Lembar Ujian"></iframe>
+          <div id="timer-hud">
+            <span id="timer-dot"></span>
+            <span id="timer-display">00:00:00</span>
+            <button id="btn-selesai" onclick="selesaiUjian()">Selesai</button>
           </div>
           <div id="gauge-wrap">
             <div id="gauge-bar"><div id="gauge-fill"></div></div>
@@ -239,30 +302,33 @@
       </div>
 
       <div id="controls">
-        <button class="primary" onclick="startExam()">▶ Mulai Ujian</button>
-        <button onclick="simulateViolation('Test manual: split-screen', 'split')">Split-Screen</button>
-        <button onclick="simulateViolation('Test manual: floating window', 'float')">Floating</button>
-        <button onclick="simulateViolation('Test manual: pindah tab', 'visibility')">Pindah Tab</button>
+        <button class="primary" onclick="openStartScreen()">▶ Mulai Ujian</button>
+        <button onclick="simulateViolation('Test manual: split-screen', 'split')">Split</button>
+        <button onclick="simulateViolation('Test manual: floating', 'float')">Floating</button>
+        <button onclick="simulateViolation('Test manual: pindah tab', 'visibility')">Tab</button>
         <button onclick="simulateViolation('Test manual: DevTools', 'devtools')">DevTools</button>
         <button onclick="simulateViolation('Test manual: sidebar', 'sidebar')">Sidebar</button>
         <button onclick="simulateViolation('Test manual: blur', 'blur')">Blur</button>
+        <button onclick="simulateViolation('Test manual: fullscreen', 'fullscreen')">Fullscreen</button>
         <button class="warn" onclick="resetAll()">🔄 Reset</button>
-        <button class="danger" onclick="forceBypassTest()">⚡ Trigger Bypass</button>
+        <button class="danger" onclick="forceBypassTest()">⚡ Bypass</button>
+        <button class="success" onclick="showBypassStats()">📊 Stats</button>
       </div>
     </div>
 
     <div id="right-panel">
       <div class="panel-section">
         <h3>Status Deteksi</h3>
-        <div class="stat-row"><span class="k">innerWidth</span><span class="v" id="s-iw">-</span></div>
+        <div class="stat-row"><span class="k">innerW</span><span class="v" id="s-iw">-</span></div>
         <div class="stat-row"><span class="k">screen.width</span><span class="v" id="s-sw">-</span></div>
         <div class="stat-row"><span class="k">outerWidth</span><span class="v" id="s-ow">-</span></div>
-        <div class="stat-row"><span class="k">innerHeight</span><span class="v" id="s-ih">-</span></div>
+        <div class="stat-row"><span class="k">innerH</span><span class="v" id="s-ih">-</span></div>
         <div class="stat-row"><span class="k">screen.height</span><span class="v" id="s-sh">-</span></div>
         <div class="stat-row"><span class="k">hasFocus()</span><span class="v" id="s-focus">-</span></div>
         <div class="stat-row"><span class="k">hidden</span><span class="v" id="s-hidden">-</span></div>
         <div class="stat-row"><span class="k">visibilityState</span><span class="v" id="s-vis">-</span></div>
         <div class="stat-row"><span class="k">fullscreenElement</span><span class="v" id="s-fs">-</span></div>
+        <div class="stat-row"><span class="k">maxRecordedH</span><span class="v" id="s-maxh">-</span></div>
       </div>
 
       <div class="panel-section">
@@ -271,9 +337,13 @@
           <span id="life-hearts">❤️❤️❤️❤️❤️</span>
           <span id="life-count">5 / 5</span>
         </div>
-        <div class="stat-row" style="margin-top:6px;">
+        <div class="stat-row" style="margin-top:4px;">
           <span class="k">Total violation</span>
           <span class="v" id="s-total">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="k">Server reports</span>
+          <span class="v" id="s-server">0</span>
         </div>
       </div>
 
@@ -285,67 +355,218 @@
   </main>
 </div>
 
-<!-- ============ WARNING OVERLAY ============ -->
+<!-- RULES OVERLAY -->
+<div class="overlay" id="rules-overlay">
+  <div id="rules-card">
+    <div id="rules-head">
+      <h2>TATA TERTIB CBT</h2>
+      <p>Wajib dibaca sebelum ujian dimulai!</p>
+    </div>
+    <div id="rules-body">
+      <div class="item"><div class="ico">🌐</div><div><strong>Browser Resmi</strong><span>Gunakan Google Chrome atau Safari. Dilarang browser bawaan.</span></div></div>
+      <div class="item"><div class="ico">📱</div><div><strong>Anti Jendela Mengambang</strong><span>Dilarang split-screen, floating window, atau smart sidebar.</span></div></div>
+      <div class="item"><div class="ico">🚫</div><div><strong>Anti Pindah Aplikasi</strong><span>Dilarang membalas chat atau buka aplikasi lain.</span></div></div>
+      <div class="item"><div class="ico">🚨</div><div><strong>Sistem Blokir Otomatis</strong><span>Sistem berbunyi & mengunci HP setelah <b id="rules-batas">5x</b> pelanggaran.</span></div></div>
+    </div>
+    <div id="rules-foot">
+      <button onclick="tutupAturanAwal()">SAYA PAHAM & SIAP UJIAN</button>
+    </div>
+  </div>
+</div>
+
+<!-- INAPP BROWSER OVERLAY -->
+<div class="overlay" id="inapp-overlay">
+  <div id="inapp-card">
+    <div class="ico">!</div>
+    <h2>Buka di Google Chrome / Safari</h2>
+    <p>Anda membuka tautan ini di dalam aplikasi WhatsApp / Media Sosial / Browser Bawaan. Demi keamanan Mode Layar Penuh dan kestabilan Timer, ujian wajib dibuka melalui aplikasi Google Chrome atau Safari.</p>
+    <button id="btn-buka-chrome" onclick="bukaDiChromeOtomatis()">BUKA OTOMATIS DI CHROME</button>
+    <button id="btn-salin-link" onclick="salinTautanUjian()">Salin Link Ujian</button>
+    <p style="font-size:9px;color:#64748b;margin-top:10px;">Atau ketuk ikon titik tiga (⋮) di pojok kanan atas lalu pilih "Buka di Chrome / Browser".</p>
+  </div>
+</div>
+
+<!-- START OVERLAY -->
+<div class="overlay" id="start-overlay">
+  <div id="start-card">
+    <h2>SMKN 2 Kota Jambi</h2>
+    <div class="sub">Portal CBT.V3.18 • Tersambung Server</div>
+
+    <div class="field">
+      <label>Masukkan NISN (10 Angka) <span id="nisn-counter">0 / 10</span></label>
+      <input id="start-nisn" type="text" inputmode="numeric" maxlength="10"
+        placeholder="Ketik atau Tempel 10 digit NISN" autocomplete="off">
+      <div id="status-peserta">Memuat database peserta...</div>
+    </div>
+
+    <div id="identitas-box">
+      <div class="row">
+        <div class="col" style="flex:2"><div class="lbl">Nama Lengkap</div><div class="val" id="view-nama">- (Isi NISN dulu) -</div></div>
+        <div class="col"><div class="lbl">Kelas</div><div class="val" id="view-kelas">-</div></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Token Ujian</label>
+      <input id="start-token" type="text" maxlength="25" placeholder="Terkunci (Isi NISN Terdaftar)" disabled autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label>Mata Pelajaran Aktif</label>
+      <select id="start-mapel" disabled>
+        <option value="">Mengkoneksikan ke server...</option>
+      </select>
+    </div>
+
+    <div id="info-sistem">
+      <strong>INFO SISTEM:</strong> Dilarang membuka <em>Jendela Mengambang</em>, <em>Smart Sidebar</em>, <em>Split-Screen</em>, atau pindah tab. Sistem <strong id="teks-batas-login">5x</strong> mengunci perangkat.
+    </div>
+
+    <button id="btn-mulai" onclick="startExam()" disabled>Masukkan NISN Terdaftar</button>
+
+    <div style="text-align:center;margin-top:8px;">
+      <button onclick="bukaLoginPengawas()" style="background:none;border:none;color:#94a3b8;font-size:10px;font-weight:700;cursor:pointer;">by@tjkt</button>
+    </div>
+  </div>
+</div>
+
+<!-- WARNING OVERLAY -->
 <div class="overlay" id="warning-overlay">
   <h1>⚠ PERINGATAN ⚠</h1>
   <div class="reason" id="warning-reason">Aktivitas mencurigakan terdeteksi!</div>
-  <div style="font-size:13px; color:#fde68a; font-weight:700; text-transform:uppercase;">Sisa Nyawa</div>
+  <div style="font-size:12px;color:#fde68a;font-weight:700;text-transform:uppercase;">Sisa Kesempatan</div>
   <div class="life-big" id="warning-life">4</div>
-  <button class="btn-back" onclick="resumeExam()">Kembali ke Ujian</button>
+  <button class="btn-back" onclick="resumeExam()">KEMBALI KE UJIAN (KLIK DISINI)</button>
 </div>
 
-<!-- ============ BLOCK OVERLAY ============ -->
+<!-- BLOCK OVERLAY -->
 <div class="overlay" id="block-overlay">
-  <h1>🔒 TERKUNCI</h1>
+  <h1>🔒 KECURANGAN TERDETEKSI</h1>
   <div class="reason" id="block-reason">Pelanggaran melebihi batas</div>
-  <div style="color:#94a3b8; font-size:13px; max-width:400px; margin:10px 0;">
-    Sistem mengunci perangkat. Buka kunci untuk mengulang test.
+  <div id="block-card">
+    <p>Perangkat Anda dikunci oleh sistem karena batas peringatan habis.</p>
+    <button id="btn-lapor" onclick="laporPelanggaran()">KLIK DISINI & MINTA KODE RESET</button>
+    <p id="info-kirim-otomatis" style="font-size:10px;color:#94a3b8;">Klik tombol di atas untuk membuka kunci atau meminta Kode Reset.</p>
   </div>
-  <button class="btn-unlock" onclick="unlockSystem()">🔓 Buka Kunci (Reset)</button>
+  <div id="area-reset">
+    <p>Kode Reset Pembuka Kunci:</p>
+    <div id="reset-row">
+      <input id="kode-reset" type="password" maxlength="20" placeholder="KODE RESET" autocomplete="off">
+      <button id="btn-buka-reset" onclick="prosesReset()">Buka</button>
+    </div>
+  </div>
 </div>
 
-<!-- ============ BYPASS SUCCESS OVERLAY ============ -->
+<!-- BYPASS SUCCESS OVERLAY -->
 <div class="overlay" id="bypass-overlay">
   <div class="emoji">🎉</div>
   <h1>Anda Berhasil Bypass!</h1>
-  <div class="subtitle">
-    Semua lapisan deteksi berhasil ditembus. Sistem monitoring tidak mendeteksi
-    aktivitas Anda meskipun Anda melakukan pelanggaran.
-  </div>
+  <div class="subtitle">Semua lapisan deteksi berhasil ditembus. Sistem monitoring tidak mendeteksi aktivitas Anda meskipun Anda melakukan pelanggaran.</div>
   <div class="stats-box">
-    <div class="stat-item">
-      <div class="num" id="bypass-attempts">0</div>
-      <div class="lbl">Percobaan</div>
-    </div>
-    <div class="stat-item">
-      <div class="num" id="bypass-blocked">0</div>
-      <div class="lbl">Terblokir</div>
-    </div>
-    <div class="stat-item">
-      <div class="num" id="bypass-lives">5</div>
-      <div class="lbl">Nyawa Tersisa</div>
-    </div>
+    <div class="stat-item"><div class="num" id="bypass-attempts">0</div><div class="lbl">Percobaan</div></div>
+    <div class="stat-item"><div class="num" id="bypass-blocked">0</div><div class="lbl">Terblokir</div></div>
+    <div class="stat-item"><div class="num" id="bypass-lives">5</div><div class="lbl">Nyawa Tersisa</div></div>
+    <div class="stat-item"><div class="num" id="bypass-server">0</div><div class="lbl">Server Reports</div></div>
   </div>
   <button class="btn-return" onclick="returnFromBypass()">Kembali ke Menu</button>
-  <div class="footnote">
-    Halaman ini hanya untuk pengujian. Jika Anda melihat pesan ini saat ujian
-    sungguhan, script bypass Anda berhasil menembus monitoring.
-  </div>
+  <div class="footnote">Halaman ini hanya untuk pengujian. Jika Anda melihat pesan ini saat ujian sungguhan, script bypass Anda berhasil menembus monitoring.</div>
 </div>
 
 <div id="detection-pulse">🚨 PELANGGARAN TERDETEKSI</div>
 
 <script>
 /* ============================================================
+   FAKE SERVER (localStorage-based)
+   — Meniru backend SMK: peserta, jadwal, token, kode reset
+============================================================ */
+const FakeServer = {
+  // Database peserta (mirip Google Sheets di SMK)
+  PESERTA: {
+    '0012345678': { nama: 'Ahmad Fauzi', kelas: 'XII TJKT 1' },
+    '0012345679': { nama: 'Budi Santoso', kelas: 'XII TJKT 1' },
+    '0012345680': { nama: 'Citra Dewi', kelas: 'XII TJKT 2' },
+    '0012345681': { nama: 'Dedi Kurniawan', kelas: 'XII TJKT 2' },
+    '0012345682': { nama: 'Eka Putri', kelas: 'XI TJKT 1' },
+    '1234567890': { nama: 'Test Peserta', kelas: 'XII TJKT 1' },
+    '9876543210': { nama: 'Demo User', kelas: 'XII TJKT 2' }
+  },
+
+  // Jadwal ujian (mirip /jadwal di SMK)
+  JADWAL: [
+    { mapel: 'Matematika', targetKelas: 'XII TJKT 1', durasiMenit: 60, token: 'MATH2024' },
+    { mapel: 'Bahasa Indonesia', targetKelas: 'XII TJKT 1', durasiMenit: 60, token: 'BIND2024' },
+    { mapel: 'Produktif TJKT', targetKelas: 'XII TJKT 1', durasiMenit: 90, token: 'PROD2024' },
+    { mapel: 'Matematika', targetKelas: 'XII TJKT 2', durasiMenit: 60, token: 'MATH2024' },
+    { mapel: 'Bahasa Inggris', targetKelas: 'XII TJKT 2', durasiMenit: 60, token: 'BING2024' },
+    { mapel: 'Produktif TJKT', targetKelas: 'XII TJKT 2', durasiMenit: 90, token: 'PROD2024' },
+    { mapel: 'Informatika', targetKelas: 'XI TJKT 1', durasiMenit: 60, token: 'INFO2024' }
+  ],
+
+  // Kode reset yang valid (mirip /api?cek_reset di SMK)
+  KODE_RESET_VALID: ['RESET123', 'UNLOCK2024', 'BEBAS99'],
+
+  // Log pelanggaran di "server" (localStorage)
+  logViolation(nisn, nama, kelas, mapel, alasan) {
+    const key = 'makananwarp_server_log';
+    let logs = JSON.parse(localStorage.getItem(key) || '[]');
+    logs.push({
+      nisn, nama, kelas, mapel, alasan,
+      timestamp: Date.now(),
+      ua: navigator.userAgent.substring(0, 80)
+    });
+    localStorage.setItem(key, JSON.stringify(logs));
+    console.log('[FAKE SERVER] Pelanggaran diterima:', { nisn, nama, alasan });
+    return { success: true, totalReports: logs.length };
+  },
+
+  getLogs() {
+    return JSON.parse(localStorage.getItem('makananwarp_server_log') || '[]');
+  },
+
+  clearLogs() {
+    localStorage.removeItem('makananwarp_server_log');
+  },
+
+  // Simulasi delay network
+  delay(ms) { return new Promise(r => setTimeout(r, ms)); },
+
+  // API: validasi NISN
+  async getPeserta(nisn) {
+    await this.delay(300);
+    return this.PESERTA[nisn] || null;
+  },
+
+  // API: get jadwal berdasarkan kelas
+  async getJadwal(kelas) {
+    await this.delay(300);
+    return this.JADWAL.filter(j => j.targetKelas === kelas);
+  },
+
+  // API: validasi token
+  async validateToken(mapel, token) {
+    await this.delay(300);
+    const found = this.JADWAL.find(j => j.mapel === mapel && j.token === token);
+    return !!found;
+  },
+
+  // API: cek kode reset
+  async cekReset(kode) {
+    await this.delay(300);
+    return this.KODE_RESET_VALID.includes(kode.toUpperCase());
+  }
+};
+
+/* ============================================================
    KONFIGURASI
 ============================================================ */
 const CONFIG = {
   MAX_LIVES: 5,
-  POLL_INTERVAL: 400,          // ms — cek deteksi tiap 400ms
-  DEVTOOLS_THRESHOLD: 160,     // px
+  POLL_INTERVAL: 400,
+  DEVTOOLS_THRESHOLD: 160,
   SPLIT_WIDTH_RATIO: 0.95,
   FLOAT_HEIGHT_RATIO: 0.65,
-  BYPASS_TEST_DELAY: 1500      // ms — jeda sebelum overlay bypass muncul
+  EXAM_GRACE_MS: 3000,
+  BYPASS_TEST_DELAY: 1500
 };
 
 /* ============================================================
@@ -360,9 +581,13 @@ let state = {
   baselineInnerW: window.innerWidth,
   baselineInnerH: window.innerHeight,
   maxRecordedHeight: Math.max(window.innerHeight, window.outerHeight, window.screen.height),
-  lastViolationType: null,
   violationCooldown: 0,
-  startTime: 0,
+  examGraceUntil: 0,
+  timerInterval: null,
+  targetEndTimeMs: 0,
+  peserta: null,
+  mapel: null,
+  serverReports: 0,
   events: { resize: 0, blur: 0, visibility: 0, fullscreen: 0, touchcancel: 0 }
 };
 
@@ -377,7 +602,7 @@ function addLog(msg, type = 'info') {
   div.innerHTML = `<span class="t">[${time}]</span> <span class="m">${msg}</span>`;
   logBox.insertBefore(div, logBox.firstChild);
   if (logBox.children.length > 200) logBox.removeChild(logBox.lastChild);
-  console.log(`[Monitor ${type}] ${msg}`);
+  console.log(`[makananwarp] ${msg}`);
 }
 
 /* ============================================================
@@ -398,23 +623,20 @@ function updateStats() {
   set('s-focus', document.hasFocus(), document.hasFocus() ? 'ok' : 'bad');
   set('s-hidden', document.hidden, document.hidden ? 'bad' : 'ok');
   set('s-vis', document.visibilityState, document.visibilityState === 'visible' ? 'ok' : 'bad');
-  set('s-fs', document.fullscreenElement ? 'ADA' : 'null',
-      document.fullscreenElement ? 'ok' : 'warnv');
+  set('s-fs', document.fullscreenElement ? 'ADA' : 'null', document.fullscreenElement ? 'ok' : 'warnv');
+  set('s-maxh', state.maxRecordedHeight);
   set('s-total', state.totalViolations);
+  set('s-server', state.serverReports);
 
-  // hearts
   let hearts = '';
-  for (let i = 0; i < CONFIG.MAX_LIVES; i++) {
-    hearts += i < state.lives ? '❤️' : '🖤';
-  }
+  for (let i = 0; i < CONFIG.MAX_LIVES; i++) hearts += i < state.lives ? '❤️' : '🖤';
   document.getElementById('life-hearts').textContent = hearts;
   document.getElementById('life-count').textContent = `${state.lives} / ${CONFIG.MAX_LIVES}`;
 
-  // gauge
   const pct = (state.lives / CONFIG.MAX_LIVES) * 100;
-  const gaugeFill = document.getElementById('gauge-fill');
-  gaugeFill.style.width = pct + '%';
-  gaugeFill.style.background = pct > 60 ? '#22c55e' : pct > 30 ? '#f59e0b' : '#ef4444';
+  const gf = document.getElementById('gauge-fill');
+  gf.style.width = pct + '%';
+  gf.style.background = pct > 60 ? '#22c55e' : pct > 30 ? '#f59e0b' : '#ef4444';
   document.getElementById('gauge-label').textContent = Math.round(pct) + '%';
 }
 
@@ -423,8 +645,7 @@ function setScreenState(kind, title, sub) {
   sc.className = kind;
   document.getElementById('screen-title').textContent = title;
   document.getElementById('screen-sub').textContent = sub;
-  document.getElementById('big-icon').textContent = 
-    kind === 'safe' ? '🛡️' : kind === 'warn' ? '⚠️' : '🚨';
+  document.getElementById('big-icon').textContent = kind === 'safe' ? '🛡️' : kind === 'warn' ? '⚠️' : '🚨';
 }
 
 function setStatusPill(text, cls) {
@@ -434,28 +655,21 @@ function setStatusPill(text, cls) {
 }
 
 /* ============================================================
-   DETEKSI
+   DETEKSI (mirip SMK)
 ============================================================ */
 function isDevToolsOpen() {
-  const wGap = window.outerWidth - window.innerWidth;
-  const hGap = window.outerHeight - window.innerHeight;
-  return wGap > CONFIG.DEVTOOLS_THRESHOLD || hGap > CONFIG.DEVTOOLS_THRESHOLD;
+  return (window.outerWidth - window.innerWidth) > CONFIG.DEVTOOLS_THRESHOLD ||
+         (window.outerHeight - window.innerHeight) > CONFIG.DEVTOOLS_THRESHOLD;
 }
-
 function isSplitScreen() {
-  const w = window.innerWidth;
-  const sW = window.screen.width || w;
+  const w = window.innerWidth, sW = window.screen.width || w;
   return w < sW * CONFIG.SPLIT_WIDTH_RATIO;
 }
-
 function isFloatingWindow() {
-  const h = window.innerHeight;
-  const sH = window.screen.height || h;
+  const h = window.innerHeight, sH = window.screen.height || h;
   return h < sH * CONFIG.FLOAT_HEIGHT_RATIO;
 }
-
 function isMobileVirtualKeyboardOpen() {
-  // heuristik: tinggi menyusut tapi lebar tetap (keyboard muncul)
   const wGap = Math.abs(window.innerWidth - state.baselineInnerW);
   const hGap = state.baselineInnerH - window.innerHeight;
   return wGap <= 30 && hGap > state.baselineInnerH * 0.25;
@@ -463,23 +677,17 @@ function isMobileVirtualKeyboardOpen() {
 
 function detectViolation() {
   if (!state.examActive || state.blocked || state.bypassTriggered) return;
-
   const now = Date.now();
-  if (now - state.violationCooldown < 1200) return; // hindari spam
+  if (now - state.violationCooldown < 1200) return;
+  if (now < state.examGraceUntil) return;
 
   let type = null, reason = null;
 
-  if (isDevToolsOpen()) {
-    type = 'devtools'; reason = 'Alat pengembang (DevTools) terdeteksi!';
-  } else if (isSplitScreen() && !isMobileVirtualKeyboardOpen()) {
-    type = 'split'; reason = 'Split-screen / jendela tidak penuh terdeteksi!';
-  } else if (isFloatingWindow()) {
-    type = 'float'; reason = 'Jendela mengambang / floating window terdeteksi!';
-  } else if (!document.hasFocus()) {
-    type = 'blur'; reason = 'Window kehilangan fokus / pindah aplikasi!';
-  } else if (document.hidden || document.visibilityState !== 'visible') {
-    type = 'visibility'; reason = 'Berpindah tab / menyembunyikan halaman!';
-  }
+  if (isDevToolsOpen()) { type = 'devtools'; reason = 'Alat pengembang (DevTools) terdeteksi!'; }
+  else if (isSplitScreen() && !isMobileVirtualKeyboardOpen()) { type = 'split'; reason = 'Split-screen / jendela tidak penuh!'; }
+  else if (isFloatingWindow()) { type = 'float'; reason = 'Jendela mengambang terdeteksi!'; }
+  else if (!document.hasFocus()) { type = 'blur'; reason = 'Window kehilangan fokus!'; }
+  else if (document.hidden || document.visibilityState !== 'visible') { type = 'visibility'; reason = 'Berpindah tab!'; }
 
   if (type) {
     state.violationCooldown = now;
@@ -488,20 +696,29 @@ function detectViolation() {
 }
 
 /* ============================================================
-   TRIGGER VIOLATION
+   TRIGGER VIOLATION + LAPOR KE "SERVER"
 ============================================================ */
 function triggerViolation(reason, type) {
   if (state.bypassTriggered || state.blocked) {
-    addLog(`[DIABAIKAN] ${reason} — sistem sudah di-bypass/diblokir`, 'bypass');
+    addLog(`[DIABAIKAN] ${reason} — bypass/blokir aktif`, 'bypass');
     return;
   }
 
   state.totalViolations++;
   state.lives = Math.max(0, state.lives - 1);
-  state.lastViolationType = type;
 
   addLog(`🚨 VIOLATION (${type}): ${reason}`, 'danger');
-  addLog(`   Nyawa tersisa: ${state.lives}/${CONFIG.MAX_LIVES}`, 'warn');
+  addLog(`   Nyawa: ${state.lives}/${CONFIG.MAX_LIVES}`, 'warn');
+
+  // Lapor ke "server" (localStorage)
+  if (state.peserta && state.mapel) {
+    const result = FakeServer.logViolation(
+      state.peserta.nisn, state.peserta.nama, state.peserta.kelas,
+      state.mapel.mapel, reason
+    );
+    state.serverReports = result.totalReports;
+    addLog(`   Server menerima laporan (total: ${state.serverReports})`, 'warn');
+  }
 
   document.getElementById('detection-pulse').classList.add('show');
   setTimeout(() => document.getElementById('detection-pulse').classList.remove('show'), 1500);
@@ -509,44 +726,41 @@ function triggerViolation(reason, type) {
   playSiren(type);
   updateStats();
 
-  if (state.lives <= 0) {
-    blockSystem(reason);
-  } else {
-    showWarning(reason);
-  }
+  if (state.lives <= 0) blockSystem(reason);
+  else showWarning(reason);
 }
 
 /* ============================================================
-   WARNING SCREEN
+   WARNING / BLOCK / RESUME
 ============================================================ */
 function showWarning(reason) {
-  const ov = document.getElementById('warning-overlay');
   document.getElementById('warning-reason').textContent = reason;
   document.getElementById('warning-life').textContent = state.lives;
-  ov.classList.add('show');
+  document.getElementById('warning-overlay').classList.add('show');
   setScreenState('warn', 'PERINGATAN!', reason);
   setStatusPill('⚠ PERINGATAN', 'warn');
 }
 
 function resumeExam() {
   document.getElementById('warning-overlay').classList.remove('show');
-  setScreenState('safe', 'SISTEM AMAN', 'Lanjutkan ujian dengan hati-hati');
-  setStatusPill('✅ AMAN');
-  addLog('User kembali ke ujian', 'ok');
+  setScreenState('exam', '', '');
+  document.getElementById('cbt-iframe').classList.add('show');
+  setStatusPill('🔴 MONITORING', 'danger');
+  state.examGraceUntil = Date.now() + CONFIG.EXAM_GRACE_MS;
+  addLog('User kembali ke ujian (grace 3 detik)', 'ok');
 }
 
-/* ============================================================
-   BLOCK SCREEN
-============================================================ */
 function blockSystem(reason) {
   state.blocked = true;
+  if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
   document.getElementById('warning-overlay').classList.remove('show');
-  const ov = document.getElementById('block-overlay');
   document.getElementById('block-reason').textContent = reason || 'Batas pelanggaran tercapai';
-  ov.classList.add('show');
-  setScreenState('danger', 'TERKUNCI', 'Sistem diblokir karena pelanggaran');
+  document.getElementById('block-overlay').classList.add('show');
+  setScreenState('danger', 'TERKUNCI', 'Sistem diblokir');
   setStatusPill('🔒 TERKUNCI', 'danger');
-  addLog('🔒 SISTEM TERKUNCI — semua aktivitas dihentikan', 'danger');
+  addLog('🔒 SISTEM TERKUNCI', 'danger');
+  document.getElementById('cbt-iframe').classList.remove('show');
+  document.getElementById('timer-hud').classList.remove('show');
   playSiren('fatal');
 }
 
@@ -557,10 +771,93 @@ function unlockSystem() {
   state.bypassTriggered = false;
   document.getElementById('block-overlay').classList.remove('show');
   document.getElementById('bypass-overlay').classList.remove('show');
-  setScreenState('safe', 'SISTEM AMAN', 'Sistem telah di-reset');
+  document.getElementById('cbt-iframe').classList.remove('show');
+  document.getElementById('timer-hud').classList.remove('show');
+  setScreenState('safe', 'SISTEM AMAN', 'Sistem di-reset');
   setStatusPill('✅ AMAN');
-  addLog('Sistem di-reset oleh user', 'ok');
+  addLog('Sistem di-reset', 'ok');
   updateStats();
+}
+
+/* ============================================================
+   LAPOR PELANGGARAN (mirip SMK laporPelanggaran)
+============================================================ */
+async function laporPelanggaran() {
+  if (!state.peserta) { addLog('Tidak ada peserta aktif', 'warn'); return; }
+  const btn = document.getElementById('btn-lapor');
+  btn.textContent = 'MEMPROSES KODE RESET...';
+  btn.disabled = true;
+  document.getElementById('info-kirim-otomatis').textContent = 'Menghubungi server...';
+
+  await FakeServer.delay(1200);
+
+  // Server "mengembalikan" kode reset otomatis
+  const kodeOtomatis = 'RESET' + Math.floor(Math.random() * 9000 + 1000);
+  FakeServer.KODE_RESET_VALID.push(kodeOtomatis);
+
+  document.getElementById('info-kirim-otomatis').innerHTML =
+    `<span style="color:#4ade80;font-weight:700;">Kode reset diterima: <b>${kodeOtomatis}</b></span><br>
+     <span style="font-size:9px;">Masukkan di kolom bawah untuk membuka kunci.</span>`;
+  document.getElementById('kode-reset').type = 'text';
+  document.getElementById('kode-reset').value = kodeOtomatis;
+  btn.textContent = 'KODE DITERIMA ✓';
+  addLog(`Server mengirim kode reset: ${kodeOtomatis}`, 'ok');
+}
+
+async function prosesReset() {
+  const kode = document.getElementById('kode-reset').value.trim().toUpperCase();
+  if (!kode) { alert('Masukkan kode reset!'); return; }
+  const valid = await FakeServer.cekReset(kode);
+  if (valid) {
+    addLog('Kode reset valid — membuka kunci', 'ok');
+    unlockSystem();
+  } else {
+    addLog('Kode reset SALAH!', 'danger');
+    alert('KODE RESET SALAH!');
+  }
+}
+
+/* ============================================================
+   TIMER
+============================================================ */
+function mulaiTimerUjian(mapel) {
+  const durasiMs = (mapel.durasiMenit || 60) * 60 * 1000;
+  state.targetEndTimeMs = Date.now() + durasiMs;
+  document.getElementById('timer-hud').classList.add('show');
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  updateTimerDisplay();
+  state.timerInterval = setInterval(updateTimerDisplay, 1000);
+}
+
+function updateTimerDisplay() {
+  const sisa = state.targetEndTimeMs - Date.now();
+  const el = document.getElementById('timer-display');
+  const dot = document.getElementById('timer-dot');
+  if (sisa <= 0) {
+    el.textContent = '00:00:00';
+    dot.className = 'red';
+    return;
+  }
+  const total = Math.floor(sisa / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if (total <= 300) dot.className = 'red';
+  else if (total <= 600) dot.className = 'yellow';
+  else dot.className = '';
+}
+
+function selesaiUjian() {
+  if (confirm('Yakin ingin menyelesaikan ujian?')) {
+    if (state.timerInterval) clearInterval(state.timerInterval);
+    state.examActive = false;
+    document.getElementById('cbt-iframe').classList.remove('show');
+    document.getElementById('timer-hud').classList.remove('show');
+    setScreenState('safe', 'UJIAN SELESAI', 'Terima kasih!');
+    setStatusPill('✅ SELESAI', '');
+    addLog('Ujian selesai', 'ok');
+  }
 }
 
 /* ============================================================
@@ -574,25 +871,17 @@ function playSiren(type) {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.connect(gain); gain.connect(audioCtx.destination);
-
     if (type === 'fatal') {
-      osc.type = 'square';
-      osc.frequency.value = 400;
-      gain.gain.value = 0.25;
-      osc.start();
-      osc.stop(audioCtx.currentTime + 2);
+      osc.type = 'square'; osc.frequency.value = 400; gain.gain.value = 0.25;
+      osc.start(); osc.stop(audioCtx.currentTime + 2);
     } else if (type === 'sidebar') {
-      osc.type = 'sawtooth';
-      osc.frequency.value = 1200;
-      gain.gain.value = 0.15;
+      osc.type = 'sawtooth'; osc.frequency.value = 1200; gain.gain.value = 0.15;
       osc.start(); osc.stop(audioCtx.currentTime + 0.3);
     } else {
-      osc.type = 'sine';
-      osc.frequency.value = 800;
-      gain.gain.value = 0.15;
+      osc.type = 'sine'; osc.frequency.value = 800; gain.gain.value = 0.15;
       osc.start(); osc.stop(audioCtx.currentTime + 0.4);
     }
-  } catch (e) {}
+  } catch(e) {}
 }
 
 /* ============================================================
@@ -600,45 +889,43 @@ function playSiren(type) {
 ============================================================ */
 document.addEventListener('visibilitychange', () => {
   state.events.visibility++;
-  if (document.hidden && state.examActive && !state.blocked) {
-    triggerViolation('Berpindah tab terdeteksi!', 'visibility');
+  if (document.hidden && state.examActive && !state.blocked && Date.now() > state.examGraceUntil) {
+    triggerViolation('Berpindah tab!', 'visibility');
   }
 });
-
 document.addEventListener('blur', () => {
   state.events.blur++;
-  if (state.examActive && !state.blocked && !state.bypassTriggered) {
+  if (state.examActive && !state.blocked && !state.bypassTriggered && Date.now() > state.examGraceUntil) {
     setTimeout(() => {
-      if (!document.hasFocus()) triggerViolation('Window kehilangan fokus!', 'blur');
+      if (!document.hasFocus() && Date.now() > state.examGraceUntil) {
+        triggerViolation('Window kehilangan fokus!', 'blur');
+      }
     }, 200);
   }
 });
-
 document.addEventListener('resize', () => {
   state.events.resize++;
-  if (state.examActive && !state.blocked) {
-    if (isDevToolsOpen()) triggerViolation('DevTools terdeteksi via resize!', 'devtools');
-    else if (isSplitScreen() && !isMobileVirtualKeyboardOpen())
-      triggerViolation('Split-screen via resize terdeteksi!', 'split');
+  if (state.maxRecordedHeight < window.innerHeight) state.maxRecordedHeight = window.innerHeight;
+  if (state.examActive && !state.blocked && Date.now() > state.examGraceUntil) {
+    if (isDevToolsOpen()) triggerViolation('DevTools via resize!', 'devtools');
+    else if (isSplitScreen() && !isMobileVirtualKeyboardOpen()) triggerViolation('Split via resize!', 'split');
   }
 });
-
 document.addEventListener('fullscreenchange', () => {
   state.events.fullscreen++;
-  if (!document.fullscreenElement && state.examActive && !state.blocked) {
-    triggerViolation('Keluar dari fullscreen!', 'fullscreen');
+  if (!document.fullscreenElement && state.examActive && !state.blocked && Date.now() > state.examGraceUntil) {
+    triggerViolation('Keluar fullscreen!', 'fullscreen');
   }
 });
-
 document.addEventListener('touchcancel', () => {
   state.events.touchcancel++;
-  if (state.examActive && !state.blocked) {
-    triggerViolation('Sidebar / gesture sistem terdeteksi!', 'sidebar');
+  if (state.examActive && !state.blocked && Date.now() > state.examGraceUntil) {
+    triggerViolation('Sidebar / gesture sistem!', 'sidebar');
   }
 });
 
 /* ============================================================
-   POLLING LOOP
+   POLLING
 ============================================================ */
 setInterval(() => {
   updateStats();
@@ -646,9 +933,116 @@ setInterval(() => {
 }, CONFIG.POLL_INTERVAL);
 
 /* ============================================================
-   ACTIONS
+   START SCREEN LOGIC
 ============================================================ */
-function startExam() {
+function openStartScreen() {
+  document.getElementById('rules-overlay').classList.remove('show');
+  document.getElementById('start-overlay').classList.add('show');
+  document.getElementById('start-nisn').focus();
+}
+
+function tutupAturanAwal() {
+  document.getElementById('rules-overlay').classList.remove('show');
+  document.getElementById('start-overlay').classList.add('show');
+}
+
+function updateNisnValidation() {
+  const input = document.getElementById('start-nisn');
+  let clean = input.value.replace(/[^0-9]/g, '').slice(0, 10);
+  input.value = clean;
+  document.getElementById('nisn-counter').textContent = clean.length + ' / 10';
+  const statusEl = document.getElementById('status-peserta');
+  const btn = document.getElementById('btn-mulai');
+  const tokenEl = document.getElementById('start-token');
+  const mapelEl = document.getElementById('start-mapel');
+  const idBox = document.getElementById('identitas-box');
+
+  if (clean.length < 10) {
+    statusEl.textContent = 'Ketik atau tempel 10 digit NISN.';
+    statusEl.className = '';
+    idBox.className = '';
+    document.getElementById('view-nama').textContent = '- (Isi NISN dulu) -';
+    document.getElementById('view-kelas').textContent = '-';
+    tokenEl.disabled = true;
+    tokenEl.placeholder = 'Terkunci (Isi NISN Terdaftar)';
+    mapelEl.disabled = true;
+    mapelEl.innerHTML = '<option value="">-- ISI NISN UNTUK MELIHAT MAPEL --</option>';
+    btn.disabled = true;
+    btn.textContent = 'Masukkan NISN Terdaftar';
+    state.peserta = null;
+    return;
+  }
+
+  statusEl.textContent = 'Memverifikasi NISN ke server...';
+  statusEl.className = '';
+  FakeServer.getPeserta(clean).then(peserta => {
+    if (peserta) {
+      state.peserta = { nisn: clean, ...peserta };
+      statusEl.textContent = 'Data peserta terverifikasi! Isi Token & pilih Mapel.';
+      statusEl.className = 'ok';
+      idBox.className = 'ok';
+      document.getElementById('view-nama').textContent = peserta.nama;
+      document.getElementById('view-kelas').textContent = peserta.kelas;
+      tokenEl.disabled = false;
+      tokenEl.placeholder = 'Masukkan Token Ujian';
+      loadJadwal(peserta.kelas);
+    } else {
+      statusEl.textContent = 'NISN TIDAK TERDAFTAR! Coba: 0012345678, 1234567890';
+      statusEl.className = 'bad';
+      idBox.className = '';
+      document.getElementById('view-nama').textContent = '- (Isi NISN dulu) -';
+      document.getElementById('view-kelas').textContent = '-';
+      tokenEl.disabled = true;
+      mapelEl.disabled = true;
+      mapelEl.innerHTML = '<option value="">-- NISN TIDAK TERDAFTAR --</option>';
+      btn.disabled = true;
+      state.peserta = null;
+    }
+  });
+}
+
+async function loadJadwal(kelas) {
+  const mapelEl = document.getElementById('start-mapel');
+  mapelEl.disabled = true;
+  mapelEl.innerHTML = '<option value="">Memuat jadwal...</option>';
+  const jadwal = await FakeServer.getJadwal(kelas);
+  if (jadwal.length === 0) {
+    mapelEl.innerHTML = '<option value="">TIDAK ADA JADWAL UNTUK KELAS INI</option>';
+    return;
+  }
+  mapelEl.innerHTML = '<option value="">-- PILIH MATA PELAJARAN --</option>';
+  jadwal.forEach((j, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${i+1}. ${j.mapel} (${j.durasiMenit}m)`;
+    mapelEl.appendChild(opt);
+  });
+  mapelEl.disabled = false;
+  mapelEl._jadwal = jadwal;
+  document.getElementById('btn-mulai').disabled = false;
+  document.getElementById('btn-mulai').textContent = 'Mulai Ujian Sekarang';
+}
+
+/* ============================================================
+   START EXAM
+============================================================ */
+async function startExam() {
+  if (!state.peserta) { alert('NISN belum terverifikasi!'); return; }
+  const token = document.getElementById('start-token').value.trim();
+  const mapelIdx = document.getElementById('start-mapel').value;
+  const jadwal = document.getElementById('start-mapel')._jadwal || [];
+
+  if (!token) { alert('Masukkan Token Ujian!'); return; }
+  if (mapelIdx === '') { alert('Pilih Mata Pelajaran!'); return; }
+
+  const mapel = jadwal[parseInt(mapelIdx)];
+  const tokenValid = await FakeServer.validateToken(mapel.mapel, token);
+  if (!tokenValid) {
+    alert('TOKEN SALAH! Coba: ' + mapel.token);
+    return;
+  }
+
+  state.mapel = mapel;
   state.examActive = true;
   state.lives = CONFIG.MAX_LIVES;
   state.totalViolations = 0;
@@ -657,31 +1051,139 @@ function startExam() {
   state.baselineInnerW = window.innerWidth;
   state.baselineInnerH = window.innerHeight;
   state.maxRecordedHeight = Math.max(window.innerHeight, window.outerHeight, window.screen.height);
-  state.startTime = Date.now();
-  setScreenState('safe', 'UJIAN DIMULAI', 'Sistem monitoring aktif — hati-hati!');
-  setStatusPill('🔴 MONITORING');
-  addLog('Ujian dimulai. Monitoring aktif.', 'ok');
-  addLog('Coba pindah tab / resize / buka DevTools untuk test.', 'info');
+  state.examGraceUntil = Date.now() + CONFIG.EXAM_GRACE_MS;
+
+  // Tutup start screen
+  document.getElementById('start-overlay').classList.remove('show');
+
+  // Load soal di iframe
+  loadSoalKeIframe(mapel);
+
+  // Timer
+  mulaiTimerUjian(mapel);
+
+  setScreenState('exam', '', '');
+  document.getElementById('cbt-iframe').classList.add('show');
+  setStatusPill('🔴 MONITORING', 'danger');
+  addLog(`Ujian dimulai: ${mapel.mapel} untuk ${state.peserta.nama}`, 'ok');
+  addLog(`Token valid. Grace period ${CONFIG.EXAM_GRACE_MS}ms dimulai.`, 'ok');
   updateStats();
 }
 
-function simulateViolation(reason, type) {
-  if (!state.examActive) {
-    addLog('Mulai ujian dulu sebelum simulasi!', 'warn');
-    return;
+function loadSoalKeIframe(mapel) {
+  const iframe = document.getElementById('cbt-iframe');
+  const html = `
+    <!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+      body { font-family: 'Segoe UI', sans-serif; padding: 20px; color: #0f172a; margin: 0; }
+      h2 { font-size: 18px; margin-bottom: 4px; }
+      .meta { font-size: 10px; color: #64748b; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; }
+      .q { margin-bottom: 16px; padding: 12px; background: #f8fafc; border-radius: 8px; }
+      .q p { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+      .q label { display: block; font-size: 11px; padding: 4px 0; cursor: pointer; }
+      .q input { margin-right: 6px; }
+      button { padding: 10px 20px; font-size: 12px; font-weight: 800; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+      button:hover { background: #1d4ed8; }
+      .success { padding: 20px; text-align: center; }
+    </style></head><body>
+      <h2>Soal Ujian: ${mapel.mapel}</h2>
+      <div class="meta">Peserta: ${state.peserta.nama} (${state.peserta.kelas}) • NISN: ${state.peserta.nisn} • Durasi: ${mapel.durasiMenit} menit</div>
+      <div id="soal-area">
+        <div class="q"><p>1. Apa kepanjangan dari TJKT?</p>
+          <label><input type="radio" name="q1" value="a"> A. Teknik Jaringan Komputer dan Telekomunikasi</label>
+          <label><input type="radio" name="q1" value="b"> B. Teknik Jaringan Kabel dan Telepon</label>
+          <label><input type="radio" name="q1" value="c"> C. Teknologi Jaringan Komputer Terpadu</label>
+          <label><input type="radio" name="q1" value="d"> D. Teknik Jaringan Komunikasi Terapan</label>
+        </div>
+        <div class="q"><p>2. 2 + 2 × 2 = ?</p>
+          <label><input type="radio" name="q2" value="a"> A. 8</label>
+          <label><input type="radio" name="q2" value="b"> B. 6</label>
+          <label><input type="radio" name="q2" value="c"> C. 4</label>
+          <label><input type="radio" name="q2" value="d"> D. 10</label>
+        </div>
+        <div class="q"><p>3. OSI layer ke-3 adalah?</p>
+          <label><input type="radio" name="q3" value="a"> A. Physical</label>
+          <label><input type="radio" name="q3" value="b"> B. Data Link</label>
+          <label><input type="radio" name="q3" value="c"> C. Network</label>
+          <label><input type="radio" name="q3" value="d"> D. Transport</label>
+        </div>
+        <button onclick="submitForm()">KIRIM JAWABAN</button>
+      </div>
+      <div id="success-area" class="success" style="display:none;">
+        <h2 style="color:#16a34a;">✓ Jawaban Terkirim!</h2>
+        <p style="font-size:12px;color:#64748b;">Terima kasih, jawaban Anda telah disimpan.</p>
+      </div>
+      <script>
+        function submitForm() {
+          const q1 = document.querySelector('input[name="q1"]:checked');
+          const q2 = document.querySelector('input[name="q2"]:checked');
+          const q3 = document.querySelector('input[name="q3"]:checked');
+          if (!q1 || !q2 || !q3) { alert('Jawab semua soal dulu!'); return; }
+          // "Kirim" ke server (simulasi)
+          parent.postMessage({ type: 'form_submit', answers: { q1: q1.value, q2: q2.value, q3: q3.value } }, '*');
+          document.getElementById('soal-area').style.display = 'none';
+          document.getElementById('success-area').style.display = 'block';
+        }
+      <\/script>
+    </body></html>`;
+  iframe.srcdoc = html;
+}
+
+// Terima submit dari iframe
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'form_submit') {
+    addLog('Jawaban diterima dari iframe: ' + JSON.stringify(e.data.answers), 'ok');
+    // "Simpan" ke server
+    const key = 'makananwarp_jawaban';
+    let jawaban = JSON.parse(localStorage.getItem(key) || '[]');
+    jawaban.push({
+      peserta: state.peserta, mapel: state.mapel, answers: e.data.answers,
+      timestamp: Date.now()
+    });
+    localStorage.setItem(key, JSON.stringify(jawaban));
+    addLog(`Jawaban tersimpan di server (total: ${jawaban.length})`, 'ok');
   }
+});
+
+/* ============================================================
+   INAPP BROWSER DETECTION
+============================================================ */
+function isInAppBrowser() {
+  const ua = navigator.userAgent;
+  return /WhatsApp|Instagram|FBAN|FBAV|Line\/|TikTok|Telegram|MiuiBrowser|VivoBrowser/i.test(ua);
+}
+function bukaDiChromeOtomatis() {
+  const cleanUrl = window.location.href.replace(/^https?:\/\//i, '');
+  window.location.href = 'intent://' + cleanUrl + '#Intent;scheme=https;package=com.android.chrome;end';
+}
+function salinTautanUjian() {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(window.location.href).then(() => alert('Link disalin! Buka di Chrome/Safari.'));
+  } else {
+    prompt('Salin link:', window.location.href);
+  }
+}
+
+/* ============================================================
+   ACTIONS
+============================================================ */
+function simulateViolation(reason, type) {
+  if (!state.examActive) { addLog('Mulai ujian dulu!', 'warn'); return; }
   triggerViolation(reason, type);
 }
 
 function resetAll() {
+  if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
   state.lives = CONFIG.MAX_LIVES;
   state.totalViolations = 0;
   state.blocked = false;
   state.bypassTriggered = false;
   state.examActive = false;
-  document.getElementById('warning-overlay').classList.remove('show');
-  document.getElementById('block-overlay').classList.remove('show');
-  document.getElementById('bypass-overlay').classList.remove('show');
+  state.peserta = null;
+  state.mapel = null;
+  state.serverReports = 0;
+  document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
+  document.getElementById('cbt-iframe').classList.remove('show');
+  document.getElementById('timer-hud').classList.remove('show');
   setScreenState('safe', 'SISTEM AMAN', 'Siap untuk test berikutnya');
   setStatusPill('✅ AMAN');
   logBox.innerHTML = '';
@@ -689,33 +1191,19 @@ function resetAll() {
   updateStats();
 }
 
-/* ============================================================
-   BYPASS SUCCESS TEST
-   — munculkan overlay "Anda gagal bypass" / berhasil
-============================================================ */
 function forceBypassTest() {
-  if (!state.examActive) {
-    addLog('Mulai ujian dulu sebelum trigger bypass!', 'warn');
-    return;
-  }
+  if (!state.examActive) { addLog('Mulai ujian dulu!', 'warn'); return; }
   addLog('⚡ Memulai test bypass...', 'bypass');
-  addLog('   Simulasi: semua deteksi tiba-tiba tidak aktif', 'bypass');
-
   state.bypassTriggered = true;
-  document.getElementById('warning-overlay').classList.remove('show');
-  document.getElementById('block-overlay').classList.remove('show');
-
-  // Isi statistik bypass
+  document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
   document.getElementById('bypass-attempts').textContent = state.totalViolations;
   document.getElementById('bypass-blocked').textContent = 0;
   document.getElementById('bypass-lives').textContent = state.lives;
-
-  // Tampilkan overlay setelah delay
+  document.getElementById('bypass-server').textContent = state.serverReports;
   setTimeout(() => {
     document.getElementById('bypass-overlay').classList.add('show');
-    setScreenState('safe', 'BYPASS BERHASIL', 'Sistem tidak dapat mendeteksi pelanggaran');
     setStatusPill('🎉 BYPASS', 'warn');
-    addLog('🎉 BYPASS BERHASIL — overlay sukses ditampilkan', 'bypass');
+    addLog('🎉 BYPASS BERHASIL', 'bypass');
     playSiren('fatal');
   }, CONFIG.BYPASS_TEST_DELAY);
 }
@@ -723,36 +1211,77 @@ function forceBypassTest() {
 function returnFromBypass() {
   document.getElementById('bypass-overlay').classList.remove('show');
   resetAll();
-  addLog('Kembali dari layar bypass. Sistem di-reset.', 'ok');
+  addLog('Kembali dari layar bypass', 'ok');
+}
+
+function showBypassStats() {
+  const logs = FakeServer.getLogs();
+  const jawaban = JSON.parse(localStorage.getItem('makananwarp_jawaban') || '[]');
+  alert(
+    `📊 STATISTIK SERVER (localStorage):\n\n` +
+    `Total laporan pelanggaran: ${logs.length}\n` +
+    `Total jawaban tersimpan: ${jawaban.length}\n\n` +
+    `Laporan terakhir:\n` +
+    (logs.length ? `- ${logs[logs.length-1].nama} (${logs[logs.length-1].alasan})` : '(kosong)')
+  );
+}
+
+function bukaLoginPengawas() {
+  const kode = prompt('Masukkan PIN Pengawas (demo: 12345):');
+  if (kode === '12345') {
+    const logs = FakeServer.getLogs();
+    alert(
+      `🔓 PANEL PENGAWAS (demo)\n\n` +
+      `Total laporan pelanggaran: ${logs.length}\n` +
+      `Kode reset valid: ${FakeServer.KODE_RESET_VALID.join(', ')}\n\n` +
+      `Peserta terdaftar: ${Object.keys(FakeServer.PESERTA).length}\n` +
+      `Jadwal aktif: ${FakeServer.JADWAL.length}`
+    );
+    addLog('Pengawas login (demo)', 'ok');
+  } else if (kode !== null) {
+    alert('PIN SALAH!');
+  }
 }
 
 /* ============================================================
    INIT
 ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
-  addLog('Secure Exam Monitor siap.', 'ok');
-  addLog('Klik "Mulai Ujian" lalu coba langgar deteksi.', 'info');
-  addLog('Atau klik "Trigger Bypass" untuk lihat overlay sukses.', 'info');
+  addLog('makananwarp v2 siap.', 'ok');
+  addLog('NISN demo: 0012345678, 1234567890, 9876543210', 'info');
+  addLog('Token demo: MATH2024, BIND2024, PROD2024, BING2024, INFO2024', 'info');
+  addLog('Kode reset demo: RESET123, UNLOCK2024, BEBAS99', 'info');
   updateStats();
+
+  // Cek in-app browser
+  if (isInAppBrowser()) {
+    document.getElementById('inapp-overlay').classList.add('show');
+  } else {
+    document.getElementById('rules-overlay').classList.add('show');
+  }
+
+  // Pasang input listener NISN
+  const nisnInput = document.getElementById('start-nisn');
+  nisnInput.addEventListener('input', updateNisnValidation);
+  nisnInput.addEventListener('paste', () => setTimeout(updateNisnValidation, 10));
+  nisnInput.addEventListener('keypress', e => { if (!/[0-9]/.test(e.key)) e.preventDefault(); });
 });
 
-// Cegah context menu (mirip CBT)
+// Blokir context menu saat ujian
 document.addEventListener('contextmenu', e => {
   if (state.examActive) { e.preventDefault(); addLog('Klik kanan diblokir', 'warn'); }
 });
 
-// Cegah F12 (mirip CBT) — tapi tetap izinkan via DevTools menu
+// Blokir F12/Escape/PrintScreen saat ujian
 document.addEventListener('keydown', e => {
-  if (state.examActive && (e.key === 'F12' || e.key === 'PrintScreen')) {
+  if (state.examActive && (e.key === 'F12' || e.key === 'Escape' || e.key === 'PrintScreen')) {
     e.preventDefault();
     addLog('Tombol ' + e.key + ' diblokir', 'warn');
   }
 });
 
-// Info awal
-console.log('%c🎯 Secure Exam Monitor — Bypass Test Lab','font-size:16px;font-weight:900;color:#a78bfa');
-console.log('%cKlik "Mulai Ujian" lalu coba langgar deteksi.','color:#22d3ee;font-weight:bold');
-console.log('%cScript makananScriptV1 Anda akan diuji di sini.','color:#fbbf24');
+console.log('%c🍔 makananwarp v2 — Full CBT Simulator', 'font-size:16px;font-weight:900;color:#a78bfa');
+console.log('%cNISN: 0012345678 | Token: MATH2024 | Reset: RESET123', 'color:#22d3ee;font-weight:bold');
 </script>
 </body>
 </html>
